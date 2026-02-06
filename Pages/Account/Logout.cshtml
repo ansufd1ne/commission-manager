@@ -1,4 +1,10 @@
 ﻿@page
-@model CommissionManager.Pages.Account.LogoutModel
+@model LogoutModel
 @{
+    ViewData["Title"] = "Déconnexion";
 }
+
+<div class="text-center">
+    <h2>Vous avez été déconnecté.</h2>
+    <a asp-page="/Index" class="btn btn-primary mt-3">Retour à l'accueil</a>
+</div>

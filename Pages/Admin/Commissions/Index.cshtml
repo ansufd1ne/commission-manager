@@ -1,0 +1,85 @@
+@page
+@model CommissionManager.Pages.Admin.Commissions.IndexModel
+@{
+    ViewData["Title"] = "Commissions";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-calculator me-2"></i>Commissions</h1>
+    <a asp-page="Generate" class="btn btn-success">
+        <i class="bi bi-plus-circle me-1"></i>Générer commissions
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Période</th>
+                    <th>Client</th>
+                    <th>CA Total</th>
+                    <th>Taux</th>
+                    <th>Commission</th>
+                    <th>Statut</th>
+                    <th>Facture</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var commission in Model.Commissions)
+                {
+                    <tr>
+                        <td>
+                            @(new DateTime(commission.Year, commission.Month, 1).ToString("MMMM yyyy"))
+                        </td>
+                        <td>@commission.Client.Nom</td>
+                        <td>@commission.TotalCA.ToString("N2") €</td>
+                        <td>@commission.Client.TauxCommission %</td>
+                        <td><strong class="text-success">@commission.TotalCommission.ToString("N2") €</strong></td>
+                        <td>
+                            @{
+                                var badgeClass = commission.Statut switch
+                                {
+                                    StatutCommission.Brouillon => "bg-secondary",
+                                    StatutCommission.Generee => "bg-info",
+                                    StatutCommission.Facturee => "bg-warning text-dark",
+                                    StatutCommission.Payee => "bg-success",
+                                    StatutCommission.EnRetard => "bg-danger",
+                                    _ => "bg-secondary"
+                                };
+                            }
+                            <span class="badge @badgeClass">@commission.Statut</span>
+                        </td>
+                        <td>
+                            @if (commission.Facture != null)
+                            {
+                                <a asp-page="/Admin/Factures/Details" asp-route-id="@commission.Facture.Id">
+                                    @commission.Facture.NumeroFacture
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="text-muted">-</span>
+                            }
+                        </td>
+                        <td>
+                            <a asp-page="Details" asp-route-id="@commission.Id" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        
+        @if (!Model.Commissions.Any())
+        {
+            <div class="text-center py-4">
+                <i class="bi bi-calculator display-4 text-muted"></i>
+                <p class="text-muted mt-2">Aucune commission générée.</p>
+                <a asp-page="Generate" class="btn btn-success">Générer des commissions</a>
+            </div>
+        }
+    </div>
+</div>

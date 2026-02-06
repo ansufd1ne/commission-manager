@@ -1,0 +1,173 @@
+@page
+@model CommissionManager.Pages.ClientPortal.IndexModel
+@{
+    ViewData["Title"] = "Mon espace";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-speedometer2 me-2"></i>Mon espace</h1>
+</div>
+
+@if (Model.Client != null)
+{
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2">Demandes ce mois</h6>
+                            <h2 class="mb-0">@Model.Stats.DemandesMois</h2>
+                        </div>
+                        <i class="bi bi-inbox display-4 opacity-50"></i>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a asp-page="/Client/Demandes/Index" class="text-white text-decoration-none">
+                        Voir les demandes <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2">Demandes gagnées</h6>
+                            <h2 class="mb-0">@Model.Stats.DemandesGagnees</h2>
+                        </div>
+                        <i class="bi bi-trophy display-4 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2">CA ce mois</h6>
+                            <h2 class="mb-0">@Model.Stats.CAMois.ToString("N0") €</h2>
+                        </div>
+                        <i class="bi bi-currency-euro display-4 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Dernières demandes</h5>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Nom</th>
+                                <th>Type</th>
+                                <th>Statut</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var demande in Model.DernieresDemandes)
+                            {
+                                <tr>
+                                    <td>@demande.DateDemande.ToString("dd/MM HH:mm")</td>
+                                    <td>@demande.Nom</td>
+                                    <td><span class="badge bg-secondary">@demande.TypeDemande</span></td>
+                                    <td>
+                                        @{
+                                            var badgeClass = demande.Statut switch
+                                            {
+                                                StatutDemande.Nouvelle => "bg-warning text-dark",
+                                                StatutDemande.EnCours => "bg-info",
+                                                StatutDemande.Gagnee => "bg-success",
+                                                StatutDemande.Perdue => "bg-danger",
+                                                _ => "bg-secondary"
+                                            };
+                                        }
+                                        <span class="badge @badgeClass">@demande.Statut</span>
+                                    </td>
+                                    <td>
+                                        <a asp-page="/Client/Demandes/Details" asp-route-id="@demande.Id" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    @if (!Model.DernieresDemandes.Any())
+                    {
+                        <p class="text-muted text-center py-3 mb-0">Aucune demande</p>
+                    }
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-building me-2"></i>Mon compte</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="mb-0">
+                        <dt>Entreprise</dt>
+                        <dd>@Model.Client.Nom</dd>
+                        
+                        <dt>Email</dt>
+                        <dd>@Model.Client.Email</dd>
+                        
+                        <dt>Taux de commission</dt>
+                        <dd>@Model.Client.TauxCommission %</dd>
+                    </dl>
+                </div>
+            </div>
+            
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-receipt me-2"></i>Dernières factures</h5>
+                </div>
+                <div class="card-body p-0">
+                    @if (Model.DernieresFactures.Any())
+                    {
+                        <ul class="list-group list-group-flush">
+                            @foreach (var facture in Model.DernieresFactures)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <a asp-page="/Client/Factures/Details" asp-route-id="@facture.Id">
+                                            @facture.NumeroFacture
+                                        </a>
+                                        <br>
+                                        <small class="text-muted">@facture.DateEmission.ToString("dd/MM/yyyy")</small>
+                                    </div>
+                                    <span class="badge bg-info">@facture.Montant.ToString("N2") €</span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center py-3 mb-0">Aucune facture</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-warning">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        Votre compte n'est pas associé à un client. Contactez l'administrateur.
+    </div>
+}

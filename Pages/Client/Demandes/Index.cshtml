@@ -1,0 +1,112 @@
+@page
+@model CommissionManager.Pages.ClientPortal.Demandes.IndexModel
+@{
+    ViewData["Title"] = "Mes demandes";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-inbox me-2"></i>Mes demandes</h1>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Statut</label>
+                <select name="statut" class="form-select">
+                    <option value="">Tous</option>
+                    @foreach (var statut in Enum.GetValues<StatutDemande>())
+                    {
+                        <option value="@statut" selected="@(Model.Statut == statut)">@statut</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Date début</label>
+                <input type="date" name="dateDebut" class="form-control" value="@Model.DateDebut?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Date fin</label>
+                <input type="date" name="dateFin" class="form-control" value="@Model.DateFin?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-3 d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search me-1"></i>Filtrer
+                </button>
+                <a asp-page="Index" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Site</th>
+                    <th>Nom</th>
+                    <th>Email</th>
+                    <th>Type</th>
+                    <th>Statut</th>
+                    <th>Montant</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var demande in Model.Demandes)
+                {
+                    <tr>
+                        <td>@demande.DateDemande.ToString("dd/MM/yy HH:mm")</td>
+                        <td>@demande.Site.Nom</td>
+                        <td><strong>@demande.Nom</strong></td>
+                        <td>@demande.Email</td>
+                        <td><span class="badge bg-secondary">@demande.TypeDemande</span></td>
+                        <td>
+                            @{
+                                var badgeClass = demande.Statut switch
+                                {
+                                    StatutDemande.Nouvelle => "bg-warning text-dark",
+                                    StatutDemande.EnCours => "bg-info",
+                                    StatutDemande.Gagnee => "bg-success",
+                                    StatutDemande.Perdue => "bg-danger",
+                                    _ => "bg-secondary"
+                                };
+                            }
+                            <span class="badge @badgeClass">@demande.Statut</span>
+                        </td>
+                        <td>
+                            @if (demande.MontantFacture.HasValue)
+                            {
+                                <span class="text-success">@demande.MontantFacture.Value.ToString("N2") €</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">-</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a asp-page="Details" asp-route-id="@demande.Id" class="btn btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a asp-page="Edit" asp-route-id="@demande.Id" class="btn btn-outline-secondary">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        
+        @if (!Model.Demandes.Any())
+        {
+            <div class="text-center py-4">
+                <i class="bi bi-inbox display-4 text-muted"></i>
+                <p class="text-muted mt-2">Aucune demande trouvée.</p>
+            </div>
+        }
+    </div>
+</div>

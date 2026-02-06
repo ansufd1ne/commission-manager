@@ -1,0 +1,154 @@
+@page "{id:int}"
+@model CommissionManager.Pages.Admin.Commissions.DetailsModel
+@{
+    ViewData["Title"] = "Détails de la commission";
+    var periode = new DateTime(Model.Commission.Year, Model.Commission.Month, 1).ToString("MMMM yyyy");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-calculator me-2"></i>Commission - @periode</h1>
+    <a asp-page="Index" class="btn btn-outline-secondary">Retour</a>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Informations</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Client</dt>
+                    <dd class="col-sm-8">
+                        <a asp-page="/Admin/Clients/Details" asp-route-id="@Model.Commission.ClientId">
+                            @Model.Commission.Client.Nom
+                        </a>
+                    </dd>
+                    
+                    <dt class="col-sm-4">Période</dt>
+                    <dd class="col-sm-8">@periode</dd>
+                    
+                    <dt class="col-sm-4">CA Total</dt>
+                    <dd class="col-sm-8">@Model.Commission.TotalCA.ToString("N2") €</dd>
+                    
+                    <dt class="col-sm-4">Taux</dt>
+                    <dd class="col-sm-8">@Model.Commission.Client.TauxCommission %</dd>
+                    
+                    <dt class="col-sm-4">Commission</dt>
+                    <dd class="col-sm-8">
+                        <span class="fs-4 text-success fw-bold">@Model.Commission.TotalCommission.ToString("N2") €</span>
+                    </dd>
+                    
+                    <dt class="col-sm-4">Statut</dt>
+                    <dd class="col-sm-8">
+                        @{
+                            var badgeClass = Model.Commission.Statut switch
+                            {
+                                StatutCommission.Brouillon => "bg-secondary",
+                                StatutCommission.Generee => "bg-info",
+                                StatutCommission.Facturee => "bg-warning text-dark",
+                                StatutCommission.Payee => "bg-success",
+                                StatutCommission.EnRetard => "bg-danger",
+                                _ => "bg-secondary"
+                            };
+                        }
+                        <span class="badge @badgeClass fs-6">@Model.Commission.Statut</span>
+                    </dd>
+                    
+                    <dt class="col-sm-4">Générée le</dt>
+                    <dd class="col-sm-8">@Model.Commission.GeneratedAt.ToString("dd/MM/yyyy HH:mm")</dd>
+                </dl>
+            </div>
+        </div>
+        
+        @if (Model.Commission.Facture == null && Model.Commission.Statut == StatutCommission.Generee)
+        {
+            <div class="card mt-3">
+                <div class="card-body">
+                    <form method="post" asp-page-handler="GenerateInvoice">
+                        <input type="hidden" name="commissionId" value="@Model.Commission.Id" />
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="bi bi-receipt me-1"></i>Générer la facture
+                        </button>
+                    </form>
+                </div>
+            </div>
+        }
+        
+        @if (Model.Commission.Facture != null)
+        {
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0">Facture associée</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Numéro</dt>
+                        <dd class="col-sm-8">
+                            <a asp-page="/Admin/Factures/Details" asp-route-id="@Model.Commission.Facture.Id">
+                                @Model.Commission.Facture.NumeroFacture
+                            </a>
+                        </dd>
+                        <dt class="col-sm-4">Montant</dt>
+                        <dd class="col-sm-8">@Model.Commission.Facture.Montant.ToString("N2") €</dd>
+                        <dt class="col-sm-4">Statut</dt>
+                        <dd class="col-sm-8">
+                            @{
+                                var factBadge = Model.Commission.Facture.Statut switch
+                                {
+                                    StatutFacture.Envoyee => "bg-warning text-dark",
+                                    StatutFacture.Payee => "bg-success",
+                                    StatutFacture.EnRetard => "bg-danger",
+                                    _ => "bg-secondary"
+                                };
+                            }
+                            <span class="badge @factBadge">@Model.Commission.Facture.Statut</span>
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+        }
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Demandes gagnées (@Model.Demandes.Count)</h5>
+            </div>
+            <div class="card-body p-0">
+                @if (Model.Demandes.Any())
+                {
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Nom</th>
+                                <th>Montant</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var demande in Model.Demandes)
+                            {
+                                <tr>
+                                    <td>@demande.DateDemande.ToString("dd/MM")</td>
+                                    <td>@demande.Nom</td>
+                                    <td>@demande.MontantFacture?.ToString("N2") €</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-light">
+                                <th colspan="2">Total</th>
+                                <th>@Model.Commission.TotalCA.ToString("N2") €</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                }
+                else
+                {
+                    <p class="text-muted text-center py-3 mb-0">Aucune demande</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

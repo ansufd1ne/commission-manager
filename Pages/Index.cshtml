@@ -1,10 +1,77 @@
 ﻿@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Accueil";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="text-center py-5">
+    <h1 class="display-4">
+        <i class="bi bi-graph-up-arrow text-primary"></i>
+        Commission Manager
+    </h1>
+    <p class="lead text-muted">
+        Gérez vos commissions et suivez les demandes de vos clients en toute simplicité.
+    </p>
+    
+    @if (!User.Identity?.IsAuthenticated ?? true)
+    {
+        <div class="mt-4">
+            <a asp-page="/Account/Login" class="btn btn-primary btn-lg">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Se connecter
+            </a>
+        </div>
+        
+        <div class="row mt-5">
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="bi bi-inbox display-4 text-primary"></i>
+                        <h5 class="card-title mt-3">Suivi des Demandes</h5>
+                        <p class="card-text text-muted">
+                            Recevez et gérez toutes les demandes provenant de vos sites clients.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="bi bi-calculator display-4 text-success"></i>
+                        <h5 class="card-title mt-3">Calcul Automatique</h5>
+                        <p class="card-text text-muted">
+                            Calcul automatique des commissions basé sur le chiffre d'affaires.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="bi bi-receipt display-4 text-info"></i>
+                        <h5 class="card-title mt-3">Facturation</h5>
+                        <p class="card-text text-muted">
+                            Génération et suivi des factures de commission.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="mt-4">
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-page="/Admin/Index" class="btn btn-primary btn-lg">
+                    <i class="bi bi-speedometer2 me-2"></i>Accéder au Dashboard Admin
+                </a>
+            }
+            else
+            {
+                <a asp-page="/Client/Index" class="btn btn-primary btn-lg">
+                    <i class="bi bi-speedometer2 me-2"></i>Accéder à mon espace
+                </a>
+            }
+        </div>
+    }
 </div>

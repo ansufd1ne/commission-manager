@@ -1,0 +1,69 @@
+@page "{id:int}"
+@model CommissionManager.Pages.Admin.Sites.EditModel
+@{
+    ViewData["Title"] = "Modifier le site";
+}
+
+<h1><i class="bi bi-pencil me-2"></i>Modifier le site</h1>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="post">
+                    <input type="hidden" asp-for="Site.Id" />
+                    <input type="hidden" asp-for="Site.ApiKey" />
+                    <input type="hidden" asp-for="Site.DateCreation" />
+                    
+                    <div class="mb-3">
+                        <label asp-for="Site.ClientId" class="form-label">Client</label>
+                        <select asp-for="Site.ClientId" asp-items="Model.ClientsList" class="form-select">
+                        </select>
+                        <span asp-validation-for="Site.ClientId" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="Site.Nom" class="form-label"></label>
+                        <input asp-for="Site.Nom" class="form-control" />
+                        <span asp-validation-for="Site.Nom" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="Site.Domaine" class="form-label"></label>
+                        <input asp-for="Site.Domaine" class="form-control" />
+                        <span asp-validation-for="Site.Domaine" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">API Key</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" value="@Model.Site.ApiKey" readonly />
+                            <button type="button" class="btn btn-outline-secondary" onclick="navigator.clipboard.writeText('@Model.Site.ApiKey')">
+                                <i class="bi bi-clipboard"></i>
+                            </button>
+                        </div>
+                        <small class="text-muted">L'API Key ne peut pas être modifiée. Supprimez et recréez le site si nécessaire.</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input asp-for="Site.Actif" class="form-check-input" />
+                            <label asp-for="Site.Actif" class="form-check-label">Site actif</label>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-1"></i>Enregistrer
+                        </button>
+                        <a asp-page="Index" class="btn btn-outline-secondary">Annuler</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,60 @@
+@page
+@model CommissionManager.Pages.Admin.Sites.CreateModel
+@{
+    ViewData["Title"] = "Nouveau site";
+}
+
+<h1><i class="bi bi-globe me-2"></i>Nouveau site</h1>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="post">
+                    <div class="mb-3">
+                        <label asp-for="Site.ClientId" class="form-label">Client</label>
+                        <select asp-for="Site.ClientId" asp-items="Model.ClientsList" class="form-select">
+                            <option value="">-- Sélectionner un client --</option>
+                        </select>
+                        <span asp-validation-for="Site.ClientId" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="Site.Nom" class="form-label"></label>
+                        <input asp-for="Site.Nom" class="form-control" placeholder="Ex: Site vitrine principal" />
+                        <span asp-validation-for="Site.Nom" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="Site.Domaine" class="form-label"></label>
+                        <input asp-for="Site.Domaine" class="form-control" placeholder="Ex: www.monsite.fr" />
+                        <span asp-validation-for="Site.Domaine" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input asp-for="Site.Actif" class="form-check-input" />
+                            <label asp-for="Site.Actif" class="form-check-label">Site actif</label>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Une API Key unique sera générée automatiquement à la création du site.
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-1"></i>Créer le site
+                        </button>
+                        <a asp-page="Index" class="btn btn-outline-secondary">Annuler</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,84 @@
+@page
+@model CommissionManager.Pages.Admin.Factures.IndexModel
+@{
+    ViewData["Title"] = "Factures";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-receipt me-2"></i>Factures</h1>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Numéro</th>
+                    <th>Client</th>
+                    <th>Montant</th>
+                    <th>Date émission</th>
+                    <th>Échéance</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var facture in Model.Factures)
+                {
+                    <tr>
+                        <td><strong>@facture.NumeroFacture</strong></td>
+                        <td>@facture.Client.Nom</td>
+                        <td>@facture.Montant.ToString("N2") €</td>
+                        <td>@facture.DateEmission.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            @facture.DateEcheance.ToString("dd/MM/yyyy")
+                            @if (facture.Statut != StatutFacture.Payee && facture.DateEcheance < DateTime.UtcNow)
+                            {
+                                <span class="badge bg-danger ms-1">En retard</span>
+                            }
+                        </td>
+                        <td>
+                            @{
+                                var badgeClass = facture.Statut switch
+                                {
+                                    StatutFacture.Brouillon => "bg-secondary",
+                                    StatutFacture.Envoyee => "bg-warning text-dark",
+                                    StatutFacture.Payee => "bg-success",
+                                    StatutFacture.EnRetard => "bg-danger",
+                                    _ => "bg-secondary"
+                                };
+                            }
+                            <span class="badge @badgeClass">@facture.Statut</span>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a asp-page="Details" asp-route-id="@facture.Id" class="btn btn-outline-primary" title="Détails">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a asp-page="Download" asp-route-id="@facture.Id" class="btn btn-outline-secondary" title="Télécharger" target="_blank">
+                                    <i class="bi bi-download"></i>
+                                </a>
+                                @if (facture.Statut != StatutFacture.Payee)
+                                {
+                                    <form method="post" asp-page="Details" asp-page-handler="MarkPaid" asp-route-id="@facture.Id" class="d-inline">
+                                        <button type="submit" class="btn btn-outline-success btn-sm" title="Marquer payée">
+                                            <i class="bi bi-check-circle"></i>
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        
+        @if (!Model.Factures.Any())
+        {
+            <div class="text-center py-4">
+                <i class="bi bi-receipt display-4 text-muted"></i>
+                <p class="text-muted mt-2">Aucune facture générée.</p>
+            </div>
+        }
+    </div>
+</div>
